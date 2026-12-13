@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avani Organics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/styles.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              50: '#f2f8f4',
+              100: '#e1efe6',
+              500: '#2d6a4f',
+              600: '#1b4332',
+              700: '#143626',
+              800: '#0d281a',
+              900: '#081c12',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#FAF8F5] text-stone-800 font-sans antialiased min-h-screen flex flex-col selection:bg-forest-500 selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-xl bg-forest-800 text-white font-medium text-sm">
+    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+    <span id="toast-message">Notification message</span>
+  </div>
+
+  <!-- Main Navbar -->
+  <header class="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-forest-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="sprout" class="w-5 h-5 text-emerald-300"></i>
+        </div>
+        <div>
+          <span class="font-serif text-2xl font-bold tracking-tight text-forest-800 block leading-tight">Avani Organics</span>
+          <span class="text-[10px] uppercase tracking-wider text-forest-600 font-semibold block">Organic Store</span>
+        </div>
+      </a>
+
+      <!-- Search Bar -->
+      <div class="hidden md:flex flex-1 max-w-md relative mx-6">
+        <input 
+          id="searchInput" 
+          type="text" 
+          placeholder="Search products..." 
+          class="w-full bg-stone-100 focus:bg-white text-sm text-stone-800 pl-11 pr-10 py-2.5 rounded-full border border-stone-200 focus:border-forest-500 focus:outline-none focus:ring-2 focus:ring-forest-500/20 transition-all"
+        />
+        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Action Items -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Add Product Button (Admin Only) -->
+        <button 
+          id="openAddProductBtn" 
+          class="hidden items-center gap-2 text-xs font-semibold px-3 py-2 rounded-xl bg-forest-50 text-forest-700 border border-forest-200 hover:bg-forest-100 transition-colors"
+        >
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Add Product</span>
+        </button>
+
+        <!-- Admin All Orders Button (Admin Only) -->
+        <button 
+          id="adminOrdersBtn" 
+          class="hidden items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors"
+        >
+          <i data-lucide="clipboard-list" class="w-4 h-4 text-amber-700"></i>
+          <span>Store Orders</span>
+        </button>
+
+        <!-- Customer Orders Button -->
+        <button 
+          id="ordersBtn" 
+          class="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl text-stone-700 hover:bg-stone-100 transition-colors"
+        >
+          <i data-lucide="package" class="w-4 h-4"></i>
+          <span>Orders</span>
+        </button>
+
+        <!-- User Auth Button -->
+        <div id="authContainer" class="relative">
+          <button 
+            id="authBtn" 
+            class="flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-xl border border-stone-300 text-stone-700 hover:border-forest-500 hover:text-forest-700 transition-colors"
+          >
+            <i data-lucide="user" class="w-4 h-4"></i>
+            <span id="authBtnText">Sign In</span>
+            <span id="roleBadge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full"></span>
+          </button>
+        </div>
+
+        <!-- Cart Button -->
+        <button 
+          id="cartBtn" 
+          class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-forest-600 hover:bg-forest-700 text-white shadow-sm transition-all active:scale-95"
+          aria-label="Shopping Cart"
+        >
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          <span 
+            id="cartBadge" 
+            class="absolute -top-1 -right-1 bg-emerald-500 text-white font-bold text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm"
+          >0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Search Row -->
+    <div class="md:hidden px-4 pb-3">
+      <div class="relative">
+        <input 
+          id="mobileSearchInput" 
+          type="text" 
+          placeholder="Search products..." 
+          class="w-full bg-stone-100 text-sm text-stone-800 pl-10 pr-4 py-2 rounded-xl border border-stone-200 focus:border-forest-500 focus:outline-none"
+        />
+        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+      </div>
+    </div>
+  </header>
+
+  <!-- Clean Header Banner -->
+  <section class="py-10 md:py-14 border-b border-stone-200 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div>
+        <h1 class="font-serif text-3xl sm:text-4xl text-forest-900 font-bold tracking-tight">
+          Avani Organics Product Catalog
+        </h1>
+        <p class="text-stone-600 text-sm mt-1">
+          Browse items or add new organic products to your catalog.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="heroAddProductBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-semibold text-xs shadow-sm transition-all">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Add New Product</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products Section -->
+  <main id="productsSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+    
+    <!-- Controls Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+      
+      <!-- Category Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="categoryTabs">
+        <button data-category="" class="category-pill active px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shadow-sm">
+          All Products
+        </button>
+        <button data-category="oils" class="category-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
+          Oils
+        </button>
+        <button data-category="spices" class="category-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
+          Spices
+        </button>
+        <button data-category="sweeteners" class="category-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
+          Sweeteners
+        </button>
+        <button data-category="skincare" class="category-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
+          Skincare
+        </button>
+        <button data-category="beverages" class="category-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
+          Beverages
+        </button>
+        <button data-category="grains" class="category-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
+          Grains & Pulses
+        </button>
+      </div>
+
+      <!-- Sort Dropdown -->
+      <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-stone-200 text-xs text-stone-600 shrink-0 self-start sm:self-auto">
+        <span class="font-medium text-stone-500">Sort:</span>
+        <select id="sortSelect" class="bg-transparent font-semibold text-stone-800 focus:outline-none cursor-pointer">
+          <option value="">Newest</option>
+          <option value="price_low">Price: Low to High</option>
+          <option value="price_high">Price: High to Low</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Active filter summary bar -->
+    <div id="filterSummary" class="hidden my-4 items-center justify-between bg-stone-100 px-4 py-2 rounded-xl text-xs text-stone-600">
+      <span id="filterSummaryText">Showing results</span>
+      <button id="resetFiltersBtn" class="text-forest-600 font-bold hover:underline">Clear Filters</button>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div id="productsSkeleton" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-6">
+      <div class="h-64 bg-white rounded-2xl animate-pulse p-4 border border-stone-200"></div>
+      <div class="h-64 bg-white rounded-2xl animate-pulse p-4 border border-stone-200"></div>
+      <div class="h-64 bg-white rounded-2xl animate-pulse p-4 border border-stone-200"></div>
+    </div>
+
+    <!-- Products Grid -->
+    <div id="productsGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-6">
+      <!-- Injected by JavaScript -->
+    </div>
+
+    <!-- Clean Empty State (When no products exist) -->
+    <div id="emptyState" class="hidden text-center py-20 bg-white rounded-3xl border border-stone-200 mt-6 p-8">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-stone-100 flex items-center justify-center text-stone-400">
+        <i data-lucide="package-plus" class="w-7 h-7 text-forest-600"></i>
+      </div>
+      <h3 class="font-serif text-xl font-bold text-stone-900">No products in catalog yet</h3>
+      <p class="text-stone-500 text-xs mt-1 max-w-sm mx-auto">
+        Start by adding your organic products. You can specify names, prices, categories, stock, and upload images.
+      </p>
+      <button onclick="document.getElementById('openAddProductBtn').click()" class="mt-5 px-5 py-2.5 rounded-xl bg-forest-600 text-white text-xs font-semibold hover:bg-forest-700 shadow-sm transition-all">
+        + Add Your First Product
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Cart Slide-Over Drawer -->
+  <div id="cartDrawerBackdrop" class="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300"></div>
+  <aside id="cartDrawer" class="fixed top-0 right-0 z-50 w-full max-w-md h-full bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-stone-200 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i data-lucide="shopping-bag" class="w-5 h-5 text-forest-600"></i>
+        <h3 class="font-serif text-lg font-bold text-stone-900">Shopping Cart</h3>
+        <span id="drawerCount" class="text-xs bg-stone-100 text-stone-600 px-2 py-0.5 rounded-full font-semibold">0 items</span>
+      </div>
+      <button id="closeCartBtn" class="text-stone-400 hover:text-stone-600 p-2 rounded-lg hover:bg-stone-100">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Cart Items List -->
+    <div id="cartItemsList" class="flex-1 overflow-y-auto p-5 space-y-4 divide-y divide-stone-100">
+      <!-- Items dynamically injected -->
+    </div>
+
+    <!-- Cart Footer with Pricing -->
+    <div class="p-5 border-t border-stone-200 bg-stone-50 space-y-3">
+      <div class="flex justify-between text-sm font-bold text-stone-900">
+        <span>Total</span>
+        <span id="cartTotal" class="text-forest-700 text-base">₹0.00</span>
+      </div>
+
+      <button id="proceedToCheckoutBtn" class="w-full py-3 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-sm shadow-sm transition-all active:scale-[0.98]">
+        Proceed to Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button id="closeCheckoutBtn" class="absolute top-4 right-4 text-stone-400 hover:text-stone-600 p-2 rounded-lg hover:bg-stone-100">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="mb-5">
+        <h3 class="font-serif text-xl font-bold text-stone-900">Checkout</h3>
+        <p class="text-xs text-stone-500">Enter delivery details</p>
+      </div>
+
+      <form id="checkoutForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Delivery Address *</label>
+          <textarea 
+            id="shippingAddressInput" 
+            required 
+            rows="3" 
+            placeholder="Complete address (House, Street, Area, City, PIN Code)" 
+            class="w-full text-xs text-stone-800 p-3 rounded-xl border border-stone-300 focus:border-forest-500 focus:outline-none"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Payment Method</label>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="border border-forest-500 bg-emerald-50/50 p-2.5 rounded-xl flex items-center gap-2 cursor-pointer font-medium">
+              <input type="radio" name="paymentMethod" value="cod" checked class="text-forest-600 focus:ring-forest-500">
+              <span>Cash on Delivery</span>
+            </label>
+            <label class="border border-stone-200 p-2.5 rounded-xl flex items-center gap-2 cursor-pointer font-medium hover:bg-stone-50">
+              <input type="radio" name="paymentMethod" value="upi" class="text-forest-600 focus:ring-forest-500">
+              <span>UPI</span>
+            </label>
+            <label class="border border-stone-200 p-2.5 rounded-xl flex items-center gap-2 cursor-pointer font-medium hover:bg-stone-50">
+              <input type="radio" name="paymentMethod" value="card" class="text-forest-600 focus:ring-forest-500">
+              <span>Card</span>
+            </label>
+            <label class="border border-stone-200 p-2.5 rounded-xl flex items-center gap-2 cursor-pointer font-medium hover:bg-stone-50">
+              <input type="radio" name="paymentMethod" value="netbanking" class="text-forest-600 focus:ring-forest-500">
+              <span>Net Banking</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-stone-50 p-3 rounded-xl border border-stone-200 flex justify-between text-sm font-bold text-stone-900">
+          <span>Order Total</span>
+          <span id="checkoutSummaryTotal" class="text-forest-700">₹0.00</span>
+        </div>
+
+        <button 
+          type="submit" 
+          id="confirmOrderBtn" 
+          class="w-full py-3 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-sm shadow-sm transition-all"
+        >
+          Confirm Order
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+      <button id="closeAuthBtn" class="absolute top-4 right-4 text-stone-400 hover:text-stone-600 p-2 rounded-lg hover:bg-stone-100">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex border-b border-stone-200 mb-5">
+        <button id="loginTabBtn" class="flex-1 pb-2.5 text-sm font-bold border-b-2 border-forest-600 text-forest-700">
+          Sign In
+        </button>
+        <button id="registerTabBtn" class="flex-1 pb-2.5 text-sm font-bold border-b-2 border-transparent text-stone-400 hover:text-stone-600">
+          Create Account
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Email</label>
+          <input id="loginEmail" type="email" required placeholder="name@example.com" class="w-full text-xs text-stone-800 p-2.5 rounded-xl border border-stone-300 focus:border-forest-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Password</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full text-xs text-stone-800 p-2.5 rounded-xl border border-stone-300 focus:border-forest-500 focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-sm shadow-sm transition-all">
+          Sign In
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Name</label>
+          <input id="regName" type="text" required placeholder="Full Name" class="w-full text-xs text-stone-800 p-2.5 rounded-xl border border-stone-300 focus:border-forest-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Email</label>
+          <input id="regEmail" type="email" required placeholder="name@example.com" class="w-full text-xs text-stone-800 p-2.5 rounded-xl border border-stone-300 focus:border-forest-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Password (min 6 characters)</label>
+          <input id="regPassword" type="password" minlength="6" required placeholder="••••••••" class="w-full text-xs text-stone-800 p-2.5 rounded-xl border border-stone-300 focus:border-forest-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Phone</label>
+          <input id="regPhone" type="tel" pattern="[0-9]{10}" placeholder="10-digit phone" class="w-full text-xs text-stone-800 p-2.5 rounded-xl border border-stone-300 focus:border-forest-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Address</label>
+          <textarea id="regAddress" rows="2" placeholder="Delivery address" class="w-full text-xs text-stone-800 p-2.5 rounded-xl border border-stone-300 focus:border-forest-500 focus:outline-none"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-sm shadow-sm transition-all">
+          Create Account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customer Orders Modal -->
+  <div id="ordersModal" class="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl relative max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-200">
+        <h3 class="font-serif text-xl font-bold text-stone-900">My Orders</h3>
+        <button id="closeOrdersBtn" class="text-stone-400 hover:text-stone-600 p-2 rounded-lg hover:bg-stone-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="ordersList" class="flex-1 overflow-y-auto py-4 space-y-3">
+        <!-- Injected by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin All Orders Modal -->
+  <div id="adminOrdersModal" class="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl relative max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-200">
+        <div>
+          <h3 class="font-serif text-xl font-bold text-stone-900">Store Orders Management</h3>
+          <p class="text-xs text-stone-500">View customer purchases & update delivery status</p>
+        </div>
+        <button id="closeAdminOrdersBtn" class="text-stone-400 hover:text-stone-600 p-2 rounded-lg hover:bg-stone-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="adminOrdersList" class="flex-1 overflow-y-auto py-4 space-y-3">
+        <!-- Injected by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Product Modal -->
+  <div id="addProductModal" class="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button id="closeAddProductBtn" class="absolute top-4 right-4 text-stone-400 hover:text-stone-600 p-2 rounded-lg hover:bg-stone-100">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="mb-5">
+        <h3 class="font-serif text-xl font-bold text-stone-900">Add New Product</h3>
+        <p class="text-xs text-stone-500">Put your organic product in the store</p>
+      </div>
+
+      <form id="addProductForm" class="space-y-4" enctype="multipart/form-data">
+        <div>
+          <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Product Name *</label>
+          <input id="prodName" type="text" required placeholder="e.g. Organic Mustard Oil" class="w-full text-xs text-stone-800 p-2.5 rounded-xl border border-stone-300 focus:border-forest-500 focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Category *</label>
+            <select id="prodCategory" required class="w-full text-xs text-stone-800 p-2.5 rounded-xl border border-stone-300 focus:border-forest-500 focus:outline-none bg-white">
+              <option value="oils">Oils</option>
+              <option value="spices">Spices</option>
+              <option value="sweeteners">Sweeteners</option>
+              <option value="skincare">Skincare</option>
+              <option value="beverages">Beverages</option>
+              <option value="grains">Grains & Pulses</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Price (₹) *</label>
+            <input id="prodPrice" type="number" step="0.01" min="1" required placeholder="250.00" class="w-full text-xs text-stone-800 p-2.5 rounded-xl border border-stone-300 focus:border-forest-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Stock Quantity</label>
+          <input id="prodStock" type="number" min="0" value="20" class="w-full text-xs text-stone-800 p-2.5 rounded-xl border border-stone-300 focus:border-forest-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Description</label>
+          <textarea id="prodDescription" rows="3" placeholder="Product details, ingredients, usage..." class="w-full text-xs text-stone-800 p-2.5 rounded-xl border border-stone-300 focus:border-forest-500 focus:outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Product Image (optional)</label>
+          <input id="prodImage" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-stone-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-forest-50 file:text-forest-700 hover:file:bg-forest-100" />
+        </div>
+
+        <button type="submit" id="saveProductBtn" class="w-full py-3 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-sm shadow-sm transition-all">
+          Save Product
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Simple Footer -->
+  <footer class="bg-stone-900 text-stone-400 py-8 border-t border-stone-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs">
+      <div class="font-serif font-bold text-stone-200 text-base mb-1">Avani Organics</div>
+      <p>© 2026 Avani Organics. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

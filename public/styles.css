@@ -1,0 +1,60 @@
+/* Avani Organics Custom Styles */
+
+/* Hide scrollbar for category tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Category pills styling */
+.category-pill {
+  border: 1px solid #e7e5e4;
+  background-color: #ffffff;
+  color: #57534e;
+}
+
+.category-pill:hover {
+  border-color: #2d6a4f;
+  color: #1b4332;
+  background-color: #f2f8f4;
+}
+
+.category-pill.active {
+  background-color: #1b4332;
+  color: #ffffff;
+  border-color: #1b4332;
+  box-shadow: 0 4px 12px rgba(27, 67, 50, 0.2);
+}
+
+/* Card hover animation */
+.product-card {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px -8px rgba(20, 54, 38, 0.12);
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f7f4ee;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d6d3cd;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a29e;
+}
+
