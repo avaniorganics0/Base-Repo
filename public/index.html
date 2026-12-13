@@ -148,15 +148,15 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
       <div>
         <h1 class="font-serif text-3xl sm:text-4xl text-forest-900 font-bold tracking-tight">
-          Avani Organics Product Catalog
+          Avani Organics
         </h1>
         <p class="text-stone-600 text-sm mt-1">
-          Browse items or add new organic products to your catalog.
+          Pure, naturally sourced organic products.
         </p>
       </div>
 
       <div class="flex items-center gap-3">
-        <button id="heroAddProductBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-semibold text-xs shadow-sm transition-all">
+        <button id="heroAddProductBtn" class="hidden items-center gap-2 px-5 py-2.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-semibold text-xs shadow-sm transition-all">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Add New Product</span>
         </button>
@@ -227,13 +227,13 @@
     <!-- Clean Empty State (When no products exist) -->
     <div id="emptyState" class="hidden text-center py-20 bg-white rounded-3xl border border-stone-200 mt-6 p-8">
       <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-stone-100 flex items-center justify-center text-stone-400">
-        <i data-lucide="package-plus" class="w-7 h-7 text-forest-600"></i>
+        <i data-lucide="sprout" class="w-7 h-7 text-forest-600"></i>
       </div>
-      <h3 class="font-serif text-xl font-bold text-stone-900">No products in catalog yet</h3>
-      <p class="text-stone-500 text-xs mt-1 max-w-sm mx-auto">
-        Start by adding your organic products. You can specify names, prices, categories, stock, and upload images.
+      <h3 class="font-serif text-xl font-bold text-stone-900">No products available</h3>
+      <p id="emptyStateText" class="text-stone-500 text-xs mt-1 max-w-sm mx-auto">
+        Our organic catalog is being updated. Please check back soon.
       </p>
-      <button onclick="document.getElementById('openAddProductBtn').click()" class="mt-5 px-5 py-2.5 rounded-xl bg-forest-600 text-white text-xs font-semibold hover:bg-forest-700 shadow-sm transition-all">
+      <button id="emptyAddProductBtn" onclick="document.getElementById('openAddProductBtn').click()" class="hidden mt-5 px-5 py-2.5 rounded-xl bg-forest-600 text-white text-xs font-semibold hover:bg-forest-700 shadow-sm transition-all">
         + Add Your First Product
       </button>
     </div>

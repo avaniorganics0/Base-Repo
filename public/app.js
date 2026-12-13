@@ -82,6 +82,19 @@ function renderProducts() {
   if (state.products.length === 0) {
     grid.classList.add('hidden');
     emptyState.classList.remove('hidden');
+    const emptyText = document.getElementById('emptyStateText');
+    const emptyAddBtn = document.getElementById('emptyAddProductBtn');
+    if (emptyText) {
+      emptyText.textContent = (state.category || state.search)
+        ? 'No products match your current filter. Try clearing your filters.'
+        : (isAdmin
+          ? 'Start by adding your organic products to the store catalog.'
+          : 'Our organic catalog is being updated. Please check back soon.');
+    }
+    if (emptyAddBtn) {
+      emptyAddBtn.classList.toggle('hidden', !isAdmin);
+      emptyAddBtn.classList.toggle('inline-flex', isAdmin);
+    }
     return;
   }
 
@@ -636,6 +649,7 @@ function updateAuthUI() {
       adminOrdersBtn.classList.remove('hidden');
       adminOrdersBtn.classList.add('flex');
       heroAddProductBtn.classList.remove('hidden');
+      heroAddProductBtn.classList.add('inline-flex');
     } else {
       roleBadge.textContent = 'Customer';
       roleBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
@@ -644,6 +658,7 @@ function updateAuthUI() {
       adminOrdersBtn.classList.add('hidden');
       adminOrdersBtn.classList.remove('flex');
       heroAddProductBtn.classList.add('hidden');
+      heroAddProductBtn.classList.remove('inline-flex');
     }
 
     authBtn.onclick = () => {
@@ -666,6 +681,7 @@ function updateAuthUI() {
     adminOrdersBtn.classList.add('hidden');
     adminOrdersBtn.classList.remove('flex');
     heroAddProductBtn.classList.add('hidden');
+    heroAddProductBtn.classList.remove('inline-flex');
 
     authBtn.onclick = () => openModal('authModal');
   }
