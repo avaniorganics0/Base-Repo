@@ -635,6 +635,7 @@ function updateAuthUI() {
   const roleBadge = document.getElementById('roleBadge');
   const openAddProductBtn = document.getElementById('openAddProductBtn');
   const adminOrdersBtn = document.getElementById('adminOrdersBtn');
+  const adminPortalLink = document.getElementById('adminPortalLink');
   const heroAddProductBtn = document.getElementById('heroAddProductBtn');
 
   if (state.token && state.user) {
@@ -644,6 +645,10 @@ function updateAuthUI() {
     if (state.user.role === 'admin') {
       roleBadge.textContent = 'Admin';
       roleBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+      if (adminPortalLink) {
+        adminPortalLink.classList.remove('hidden');
+        adminPortalLink.classList.add('inline-flex');
+      }
       openAddProductBtn.classList.remove('hidden');
       openAddProductBtn.classList.add('flex');
       adminOrdersBtn.classList.remove('hidden');
@@ -653,6 +658,10 @@ function updateAuthUI() {
     } else {
       roleBadge.textContent = 'Customer';
       roleBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+      if (adminPortalLink) {
+        adminPortalLink.classList.add('hidden');
+        adminPortalLink.classList.remove('inline-flex');
+      }
       openAddProductBtn.classList.add('hidden');
       openAddProductBtn.classList.remove('flex');
       adminOrdersBtn.classList.add('hidden');
@@ -676,6 +685,10 @@ function updateAuthUI() {
   } else {
     authBtnText.textContent = 'Sign In';
     roleBadge.classList.add('hidden');
+    if (adminPortalLink) {
+      adminPortalLink.classList.add('hidden');
+      adminPortalLink.classList.remove('inline-flex');
+    }
     openAddProductBtn.classList.add('hidden');
     openAddProductBtn.classList.remove('flex');
     adminOrdersBtn.classList.add('hidden');

@@ -226,26 +226,63 @@ router.get('/admin/all', isAdmin, async (req, res) => {
 
 // PUT /api/orders/:id/status - Update order status (admin only)
 router.put('/:id/status', isAdmin, async (req, res) => {
+  const client = await db.connect();
+
   try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Invalid order ID' });
+    }
+
     const { status } = req.body;
     const allowed = ['placed', 'processing', 'shipped', 'delivered', 'cancelled'];
     if (!allowed.includes(status)) {
       return res.status(400).json({ error: `Status must be one of: ${allowed.join(', ')}` });
     }
 
-    const result = await db.query(
-      'UPDATE orders SET status = $1 WHERE id = $2 RETURNING *',
-      [status, req.params.id]
-    );
+    await client.query('BEGIN');
 
-    if (result.rows.length === 0) {
+    const existing = await client.query('SELECT * FROM orders WHERE id = $1', [id]);
+    if (existing.rows.length === 0) {
+      await client.query('ROLLBACK');
       return res.status(404).json({ error: 'Order not found' });
     }
 
+    const currentStatus = existing.rows[0].status;
+    if (currentStatus === 'cancelled' && status !== 'cancelled') {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Cannot reopen a cancelled order' });
+    }
+
+    // Restore product stock when transitioning a live order to cancelled
+    if (currentStatus !== 'cancelled' && status === 'cancelled') {
+      const items = await client.query(
+        'SELECT product_id, quantity FROM order_items WHERE order_id = $1',
+        [id]
+      );
+      for (const item of items.rows) {
+        if (item.product_id) {
+          await client.query(
+            'UPDATE products SET stock = stock + $1 WHERE id = $2',
+            [item.quantity, item.product_id]
+          );
+        }
+      }
+    }
+
+    const result = await client.query(
+      'UPDATE orders SET status = $1 WHERE id = $2 RETURNING *',
+      [status, id]
+    );
+
+    await client.query('COMMIT');
     res.json({ message: 'Order status updated', order: result.rows[0] });
   } catch (err) {
+    await client.query('ROLLBACK');
     console.error(err);
     res.status(500).json({ error: 'Failed to update order status' });
+  } finally {
+    client.release();
   }
 });
 
