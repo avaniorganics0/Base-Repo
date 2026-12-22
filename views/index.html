@@ -1,16 +1,110 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Avani Life Organics — Pure &amp; Natural Store</title>
+
+  <!-- Primary SEO -->
+  <title>%PAGE_TITLE%</title>
+  <meta name="description" content="%PAGE_DESCRIPTION%" />
+  <meta name="keywords" content="Avani Life Organics, organic products India, cold pressed oils, organic spices, natural sweeteners, organic skincare, organic grains, farm visits Telangana, organic farm Moinabad, organic store Rangareddy" />
+  <meta name="author" content="Avani Life Organics" />
+  <meta name="robots" content="%ROBOTS%" />
+  <meta name="theme-color" content="#1b4332" />
+  <meta name="geo.region" content="IN-TG" />
+  <meta name="geo.placename" content="Moinabad, Rangareddy, Telangana" />
+  <link rel="canonical" href="%CANONICAL_URL%" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="%OG_TYPE%" />
+  <meta property="og:site_name" content="Avani Life Organics" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:title" content="%PAGE_TITLE%" />
+  <meta property="og:description" content="%PAGE_DESCRIPTION%" />
+  <meta property="og:url" content="%CANONICAL_URL%" />
+  <meta property="og:image" content="%OG_IMAGE%" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Avani Life Organics — Pure Organic Harvest" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="%PAGE_TITLE%" />
+  <meta name="twitter:description" content="%PAGE_DESCRIPTION%" />
+  <meta name="twitter:image" content="%OG_IMAGE%" />
+
+  <!-- Structured Data: Organization, Local Business & Website -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["Organization", "LocalBusiness"],
+        "@id": "%SITE_URL%/#organization",
+        "name": "Avani Life Organics",
+        "url": "%SITE_URL%/",
+        "logo": "%SITE_URL%/favicon.svg",
+        "image": "%SITE_URL%/og-image.png",
+        "description": "Avani Life Organics offers pure, naturally grown organic oils, spices, sweeteners, skincare, beverages and grains, with guided farm visits in Telangana.",
+        "telephone": ["+91-9951466644", "+91-8464832659"],
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Near KMR Convention, Amdapur (Village), Moinabad (Mandal)",
+          "addressLocality": "Moinabad",
+          "addressRegion": "Telangana",
+          "addressCountry": "IN"
+        },
+        "areaServed": {
+          "@type": "AdministrativeArea",
+          "name": "Rangareddy District, Telangana, India"
+        },
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "telephone": "+91-9951466644",
+            "contactType": "customer service",
+            "areaServed": "IN",
+            "availableLanguage": ["English", "Telugu", "Hindi"]
+          },
+          {
+            "@type": "ContactPoint",
+            "telephone": "+91-8464832659",
+            "contactType": "farm visits",
+            "areaServed": "IN",
+            "availableLanguage": ["English", "Telugu", "Hindi"]
+          }
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "%SITE_URL%/#website",
+        "url": "%SITE_URL%/",
+        "name": "Avani Life Organics",
+        "publisher": { "@id": "%SITE_URL%/#organization" },
+        "inLanguage": "en-IN",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "%SITE_URL%/?search={search_term_string}"
+          },
+          "query-input": "required name=search_term_string"
+        }
+      }
+    ]
+  }
+  </script>
+  <!--PAGE_JSON_LD-->
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@latest" defer></script>
   <link rel="stylesheet" href="/styles.css" />
   <script>
     tailwind.config = {
@@ -47,7 +141,7 @@
 <body class="botanical-bg text-stone-800 font-sans antialiased min-h-screen flex flex-col selection:bg-forest-500 selection:text-white">
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl bg-forest-800 text-white font-medium text-sm border border-forest-600/40">
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl bg-forest-800 text-white font-medium text-sm border border-forest-600/40">
     <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
     <span id="toast-message">Notification message</span>
   </div>
@@ -94,7 +188,8 @@
       <div class="hidden md:flex flex-1 max-w-md relative mx-6">
         <input 
           id="searchInput" 
-          type="text" 
+          type="search" 
+          aria-label="Search organic products"
           placeholder="Search oils, spices, honey, skincare..." 
           class="w-full bg-white/90 hover:bg-white focus:bg-white text-sm text-stone-800 pl-11 pr-10 py-2.5 rounded-full border border-stone-200/90 focus:border-forest-500 focus:outline-none focus:ring-4 focus:ring-forest-500/10 transition-all shadow-sm"
         />
@@ -184,7 +279,8 @@
       <div class="relative">
         <input 
           id="mobileSearchInput" 
-          type="text" 
+          type="search" 
+          aria-label="Search organic products"
           placeholder="Search products..." 
           class="w-full bg-white text-sm text-stone-800 pl-10 pr-4 py-2 rounded-xl border border-stone-200 focus:border-forest-500 focus:outline-none"
         />
@@ -318,7 +414,7 @@
       <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-stone-200 shadow-sm text-xs text-stone-600 shrink-0 self-start md:self-auto">
         <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-stone-400"></i>
         <span class="font-medium text-stone-500">Sort:</span>
-        <select id="sortSelect" class="bg-transparent font-semibold text-stone-800 focus:outline-none cursor-pointer">
+        <select id="sortSelect" aria-label="Sort products" class="bg-transparent font-semibold text-stone-800 focus:outline-none cursor-pointer">
           <option value="">Newest</option>
           <option value="price_low">Price: Low to High</option>
           <option value="price_high">Price: High to Low</option>

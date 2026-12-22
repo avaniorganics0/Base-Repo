@@ -10,6 +10,7 @@ const state = {
   token: localStorage.getItem('avani_token') || null,
   user: JSON.parse(localStorage.getItem('avani_user') || 'null'),
   redirectAdminAfterLogin: false,
+  highlightProductId: null,
 };
 
 const categoryLabels = {
@@ -20,6 +21,19 @@ const categoryLabels = {
   beverages: 'Beverages',
   grains: 'Grains & Pulses',
 };
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatCategoryLabel(category) {
+  return categoryLabels[category] || category || 'Organic';
+}
 
 // Check if currently logged in user is admin
 function isAdminUser() {
@@ -103,6 +117,83 @@ async function fetchProducts() {
   }
 }
 
+// --- Product Structured Data (ItemList) ---
+function updateProductSchema() {
+  let script = document.getElementById('product-list-jsonld');
+  if (!script) {
+    script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = 'product-list-jsonld';
+    document.head.appendChild(script);
+  }
+
+  if (!state.products.length) {
+    script.textContent = '';
+    return;
+  }
+
+  const origin = window.location.origin;
+  const items = state.products.map((product, index) => {
+    const url = `${origin}/?product=${encodeURIComponent(product.id)}`;
+    let image;
+    if (product.image) {
+      try {
+        image = new URL(product.image, origin).href;
+      } catch (_) {
+        image = undefined;
+      }
+    }
+
+    return {
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Product',
+        '@id': `${url}#product`,
+        name: product.name,
+        description: product.description || '',
+        url,
+        ...(image ? { image } : {}),
+        category: formatCategoryLabel(product.category),
+        sku: `ALO-${product.id}`,
+        brand: { '@type': 'Brand', name: 'Avani Life Organics' },
+        offers: {
+          '@type': 'Offer',
+          url,
+          priceCurrency: 'INR',
+          price: Number(product.price).toFixed(2),
+          availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+          itemCondition: 'https://schema.org/NewCondition',
+          seller: { '@type': 'Organization', name: 'Avani Life Organics' },
+        },
+      },
+    };
+  });
+
+  script.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Avani Life Organics — Organic Products',
+    numberOfItems: items.length,
+    itemListElement: items,
+  });
+}
+
+// --- Highlight a product opened from a shared/indexed product link ---
+function highlightRequestedProduct() {
+  if (!state.highlightProductId) return;
+  const card = document.getElementById(`product-${state.highlightProductId}`);
+  if (!card) return;
+
+  card.style.boxShadow = '0 0 0 3px #2d6a4f, 0 24px 48px -24px rgba(27, 67, 50, 0.45)';
+  card.style.borderColor = '#2d6a4f';
+  card.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'center',
+  });
+  state.highlightProductId = null;
+}
+
 // --- Render Products Grid ---
 function renderProducts() {
   const grid = document.getElementById('productsGrid');
@@ -149,6 +240,7 @@ function renderProducts() {
       emptyAddBtn.classList.toggle('hidden', !isAdmin);
       emptyAddBtn.classList.toggle('inline-flex', isAdmin);
     }
+    updateProductSchema();
     lucide.createIcons();
     return;
   }
@@ -156,13 +248,17 @@ function renderProducts() {
   emptyState.classList.add('hidden');
   grid.classList.remove('hidden');
 
-  grid.innerHTML = state.products.map(product => {
+  grid.innerHTML = state.products.map((product, index) => {
+    const name = escapeHtml(product.name);
+    const description = escapeHtml(product.description || '');
+    const category = escapeHtml(formatCategoryLabel(product.category));
+    const productUrl = `/?product=${encodeURIComponent(product.id)}`;
     const hasImage = product.image && product.image.trim() !== '';
-    const imgHtml = hasImage 
-      ? `<img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />`
+    const imgHtml = hasImage
+      ? `<img src="${escapeHtml(product.image)}" alt="${name} — ${category} from Avani Life Organics" width="600" height="600" loading="${index === 0 ? 'eager' : 'lazy'}" ${index === 0 ? 'fetchpriority="high"' : ''} decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />`
       : `<div class="w-full h-full flex flex-col items-center justify-center bg-emerald-50/70 text-forest-600">
            <i data-lucide="leaf" class="w-10 h-10 mb-1 opacity-70"></i>
-           <span class="text-[10px] uppercase font-bold tracking-wider text-forest-700">${product.category}</span>
+           <span class="text-[10px] uppercase font-bold tracking-wider text-forest-700">${category}</span>
          </div>`;
 
     const stockBadge = product.stock > 0
@@ -172,8 +268,9 @@ function renderProducts() {
     // Only Admins see delete trash can
     const deleteBtn = isAdmin ? `
       <button 
-        onclick="deleteProduct(${product.id}, '${product.name.replace(/'/g, "\\'")}')" 
+        onclick="deleteProduct(${product.id})" 
         title="Delete product (Admin)" 
+        aria-label="Delete ${name}"
         class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-white/95 hover:bg-rose-50 text-stone-400 hover:text-rose-600 flex items-center justify-center shadow-sm transition-colors"
       >
         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -181,14 +278,16 @@ function renderProducts() {
     ` : '';
 
     return `
-      <div class="product-card bg-white rounded-3xl p-4 border border-stone-200/80 flex flex-col justify-between group overflow-hidden shadow-sm">
+      <article id="product-${product.id}" class="product-card bg-white rounded-3xl p-4 border border-stone-200/80 flex flex-col justify-between group overflow-hidden shadow-sm">
         <div>
           <!-- Product Image Container -->
           <div class="relative w-full aspect-square rounded-2xl overflow-hidden bg-stone-100 mb-3.5 border border-stone-100">
-            ${imgHtml}
-            <div class="absolute top-2.5 left-2.5 flex items-center gap-1">
+            <a href="${productUrl}" class="block w-full h-full" aria-label="View ${name}">
+              ${imgHtml}
+            </a>
+            <div class="absolute top-2.5 left-2.5 flex items-center gap-1 pointer-events-none">
               <span class="text-[10px] font-bold uppercase tracking-wider text-forest-900 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-full shadow-sm">
-                ${product.category}
+                ${category}
               </span>
             </div>
             ${deleteBtn}
@@ -199,12 +298,12 @@ function renderProducts() {
             ${stockBadge}
           </div>
 
-          <h3 class="font-serif font-bold text-stone-900 text-lg leading-snug line-clamp-1 mb-1 group-hover:text-forest-700 transition-colors">
-            ${product.name}
+          <h3 class="font-serif font-bold text-stone-900 text-lg leading-snug line-clamp-1 mb-1">
+            <a href="${productUrl}" class="hover:text-forest-700 focus:outline-none focus-visible:underline transition-colors">${name}</a>
           </h3>
 
           <p class="text-stone-500 text-xs line-clamp-2 leading-relaxed mb-4 min-h-[2rem]">
-            ${product.description || ''}
+            ${description}
           </p>
         </div>
 
@@ -218,22 +317,27 @@ function renderProducts() {
           <button 
             onclick="addToCart(${product.id})" 
             ${product.stock <= 0 ? 'disabled' : ''}
+            aria-label="${product.stock <= 0 ? `${name} is out of stock` : `Add ${name} to cart`}"
             class="px-4 py-2 rounded-xl bg-forest-600 hover:bg-forest-700 active:scale-95 disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-semibold text-xs flex items-center gap-1.5 transition-all shadow-sm"
           >
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             <span>Add</span>
           </button>
         </div>
-      </div>
+      </article>
     `;
   }).join('');
 
+  updateProductSchema();
   lucide.createIcons();
+  highlightRequestedProduct();
 }
 
 // --- Admin Delete Product ---
 async function deleteProduct(productId, name) {
-  if (!confirm(`[Admin] Remove "${name}" from store catalog?`)) return;
+  const product = state.products.find(item => String(item.id) === String(productId));
+  const displayName = name || (product && product.name) || 'this product';
+  if (!confirm(`[Admin] Remove "${displayName}" from store catalog?`)) return;
 
   try {
     const res = await fetch(`/api/products/${productId}`, {
@@ -242,7 +346,7 @@ async function deleteProduct(productId, name) {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Failed to delete');
-    showToast(`Removed "${name}"`);
+    showToast(`Removed "${displayName}"`);
     fetchProducts();
   } catch (err) {
     showToast(err.message, true);
@@ -1050,13 +1154,42 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Apply shareable/deep-link query params before the first product load
+  const urlParams = new URLSearchParams(window.location.search);
+
+  const initialSearch = (urlParams.get('search') || '').trim();
+  if (initialSearch) {
+    state.search = initialSearch;
+    searchInput.value = initialSearch;
+    mobileSearchInput.value = initialSearch;
+    clearBtn.classList.remove('hidden');
+  }
+
+  const initialCategory = (urlParams.get('category') || '').trim();
+  if (Object.prototype.hasOwnProperty.call(categoryLabels, initialCategory)) {
+    state.category = initialCategory;
+    document.querySelectorAll('.category-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.category === initialCategory);
+    });
+  }
+
+  const initialSort = urlParams.get('sort') || '';
+  if (initialSort === 'price_low' || initialSort === 'price_high') {
+    state.sort = initialSort;
+    document.getElementById('sortSelect').value = initialSort;
+  }
+
+  const initialProduct = urlParams.get('product') || '';
+  if (/^\d+$/.test(initialProduct)) {
+    state.highlightProductId = initialProduct;
+  }
+
   // Initial loads
   updateAuthUI();
   fetchProducts();
   fetchCart();
 
   // If redirected from /admin while signed out, open the single Sign In modal
-  const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.get('signin') === '1' && !state.token) {
     state.redirectAdminAfterLogin = true;
     openModal('authModal');
