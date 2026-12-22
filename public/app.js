@@ -1,13 +1,24 @@
-// Avani Organics — Frontend Logic with 2 Roles (Customer & Admin)
+// Avani Life Organics — Frontend Logic with 2 Roles (Customer & Admin)
 
 const state = {
   products: [],
+  hasLoadedOnce: false,
   category: '',
   search: '',
   sort: '',
   cart: [],
   token: localStorage.getItem('avani_token') || null,
   user: JSON.parse(localStorage.getItem('avani_user') || 'null'),
+  redirectAdminAfterLogin: false,
+};
+
+const categoryLabels = {
+  oils: 'Oils',
+  spices: 'Spices',
+  sweeteners: 'Sweeteners',
+  skincare: 'Skincare',
+  beverages: 'Beverages',
+  grains: 'Grains & Pulses',
 };
 
 // Check if currently logged in user is admin
@@ -48,10 +59,20 @@ async function fetchProducts() {
   const skeleton = document.getElementById('productsSkeleton');
   const grid = document.getElementById('productsGrid');
   const emptyState = document.getElementById('emptyState');
+  const errorState = document.getElementById('errorState');
+  const loadingBadge = document.getElementById('catalogLoadingBadge');
 
-  skeleton.classList.remove('hidden');
-  grid.classList.add('hidden');
-  emptyState.classList.add('hidden');
+  errorState.classList.add('hidden');
+
+  if (!state.hasLoadedOnce) {
+    skeleton.classList.remove('hidden');
+    grid.classList.add('hidden');
+    emptyState.classList.add('hidden');
+  } else {
+    loadingBadge.classList.remove('hidden');
+    loadingBadge.classList.add('inline-flex');
+    grid.classList.add('opacity-50');
+  }
 
   try {
     const params = new URLSearchParams();
@@ -61,15 +82,24 @@ async function fetchProducts() {
 
     const res = await fetch(`/api/products?${params.toString()}`);
     const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not load products');
 
     state.products = data.products || [];
+    state.hasLoadedOnce = true;
     renderProducts();
     updateFilterSummary();
   } catch (err) {
     console.error('Failed to load products:', err);
-    showToast('Could not load products', true);
+    grid.classList.add('hidden');
+    emptyState.classList.add('hidden');
+    errorState.classList.remove('hidden');
+    const countEl = document.getElementById('catalogCount');
+    if (countEl) countEl.classList.add('hidden');
   } finally {
     skeleton.classList.add('hidden');
+    loadingBadge.classList.add('hidden');
+    loadingBadge.classList.remove('inline-flex');
+    grid.classList.remove('opacity-50');
   }
 }
 
@@ -77,24 +107,49 @@ async function fetchProducts() {
 function renderProducts() {
   const grid = document.getElementById('productsGrid');
   const emptyState = document.getElementById('emptyState');
+  const countEl = document.getElementById('catalogCount');
   const isAdmin = isAdminUser();
+
+  if (countEl) {
+    countEl.textContent = `${state.products.length} product${state.products.length === 1 ? '' : 's'}`;
+    countEl.classList.remove('hidden');
+  }
 
   if (state.products.length === 0) {
     grid.classList.add('hidden');
     emptyState.classList.remove('hidden');
+    const emptyTitle = document.getElementById('emptyStateTitle');
     const emptyText = document.getElementById('emptyStateText');
     const emptyAddBtn = document.getElementById('emptyAddProductBtn');
+    const emptyShowAllBtn = document.getElementById('emptyShowAllBtn');
+    const isFiltered = Boolean(state.category || state.search);
+    const catLabel = state.category ? (categoryLabels[state.category] || state.category) : '';
+
+    if (emptyTitle) {
+      if (state.search) {
+        emptyTitle.textContent = `No matches for "${state.search}"`;
+      } else if (state.category) {
+        emptyTitle.textContent = `No ${catLabel} available yet`;
+      } else {
+        emptyTitle.textContent = 'No products available';
+      }
+    }
     if (emptyText) {
-      emptyText.textContent = (state.category || state.search)
-        ? 'No products match your current filter. Try clearing your filters.'
+      emptyText.textContent = isFiltered
+        ? 'Try clearing your filter or explore the rest of our organic harvest.'
         : (isAdmin
           ? 'Start by adding your organic products to the store catalog.'
           : 'Our organic catalog is being updated. Please check back soon.');
+    }
+    if (emptyShowAllBtn) {
+      emptyShowAllBtn.classList.toggle('hidden', !isFiltered);
+      emptyShowAllBtn.classList.toggle('inline-flex', isFiltered);
     }
     if (emptyAddBtn) {
       emptyAddBtn.classList.toggle('hidden', !isAdmin);
       emptyAddBtn.classList.toggle('inline-flex', isAdmin);
     }
+    lucide.createIcons();
     return;
   }
 
@@ -126,13 +181,13 @@ function renderProducts() {
     ` : '';
 
     return `
-      <div class="product-card bg-white rounded-2xl p-4 border border-stone-200 flex flex-col justify-between group overflow-hidden">
+      <div class="product-card bg-white rounded-3xl p-4 border border-stone-200/80 flex flex-col justify-between group overflow-hidden shadow-sm">
         <div>
           <!-- Product Image Container -->
-          <div class="relative w-full aspect-square rounded-xl overflow-hidden bg-stone-100 mb-3 border border-stone-100">
+          <div class="relative w-full aspect-square rounded-2xl overflow-hidden bg-stone-100 mb-3.5 border border-stone-100">
             ${imgHtml}
-            <div class="absolute top-2 left-2 flex items-center gap-1">
-              <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-700 bg-white/95 px-2 py-0.5 rounded-md shadow-sm">
+            <div class="absolute top-2.5 left-2.5 flex items-center gap-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-forest-900 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-full shadow-sm">
                 ${product.category}
               </span>
             </div>
@@ -144,11 +199,11 @@ function renderProducts() {
             ${stockBadge}
           </div>
 
-          <h3 class="font-serif font-bold text-stone-900 text-base leading-snug line-clamp-1 mb-1">
+          <h3 class="font-serif font-bold text-stone-900 text-lg leading-snug line-clamp-1 mb-1 group-hover:text-forest-700 transition-colors">
             ${product.name}
           </h3>
 
-          <p class="text-stone-500 text-xs line-clamp-2 leading-relaxed mb-4">
+          <p class="text-stone-500 text-xs line-clamp-2 leading-relaxed mb-4 min-h-[2rem]">
             ${product.description || ''}
           </p>
         </div>
@@ -156,14 +211,14 @@ function renderProducts() {
         <!-- Price & Add to Cart -->
         <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
           <div>
-            <span class="text-[10px] text-stone-400 uppercase font-semibold block">Price</span>
-            <span class="text-base font-bold text-forest-800 font-serif">₹${parseFloat(product.price).toFixed(2)}</span>
+            <span class="text-[10px] text-stone-400 uppercase tracking-wider font-semibold block">Price</span>
+            <span class="text-lg font-bold text-forest-800 font-serif">₹${parseFloat(product.price).toFixed(2)}</span>
           </div>
 
           <button 
             onclick="addToCart(${product.id})" 
             ${product.stock <= 0 ? 'disabled' : ''}
-            class="px-3 py-1.5 rounded-lg bg-forest-600 hover:bg-forest-700 active:scale-95 disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-semibold text-xs flex items-center gap-1 transition-all shadow-sm"
+            class="px-4 py-2 rounded-xl bg-forest-600 hover:bg-forest-700 active:scale-95 disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-semibold text-xs flex items-center gap-1.5 transition-all shadow-sm"
           >
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             <span>Add</span>
@@ -746,6 +801,11 @@ async function handleLogin(e) {
     showToast(`Signed in as ${data.user.name} (${data.user.role})`);
     await syncGuestCart();
     await fetchCart();
+
+    if (state.redirectAdminAfterLogin && data.user.role === 'admin') {
+      state.redirectAdminAfterLogin = false;
+      window.location.href = '/admin';
+    }
   } catch (err) {
     showToast(err.message, true);
   }
@@ -994,4 +1054,12 @@ document.addEventListener('DOMContentLoaded', () => {
   updateAuthUI();
   fetchProducts();
   fetchCart();
+
+  // If redirected from /admin while signed out, open the single Sign In modal
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('signin') === '1' && !state.token) {
+    state.redirectAdminAfterLogin = true;
+    openModal('authModal');
+    window.history.replaceState({}, '', '/');
+  }
 });

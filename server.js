@@ -59,7 +59,7 @@ app.get('/health', async (req, res) => {
 // API Info route
 app.get('/api', (req, res) => {
   res.json({
-    name: 'Avani Organics API',
+    name: 'Avani Life Organics API',
     version: '1.0.0',
     endpoints: {
       products: '/api/products',
@@ -99,7 +99,7 @@ app.use((err, req, res, next) => {
 
 if (require.main === module) {
   app.listen(PORT, () => {
-    console.log(`Avani Organics server running on http://localhost:${PORT}`);
+    console.log(`Avani Life Organics server running on http://localhost:${PORT}`);
   });
 }
 

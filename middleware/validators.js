@@ -55,7 +55,7 @@ const productSchema = Joi.object({
   category: Joi.string().min(2).max(50).required().messages({
     'any.required': 'Category is required',
   }),
-  stock: Joi.number().integer().min(0).optional().default(0),
+  stock: Joi.number().integer().min(0).empty('').optional().default(0),
 });
 
 const updateProductSchema = Joi.object({
@@ -63,8 +63,8 @@ const updateProductSchema = Joi.object({
   description: Joi.string().max(2000).optional().allow(''),
   price: Joi.number().positive().precision(2).optional(),
   category: Joi.string().min(2).max(50).optional(),
-  stock: Joi.number().integer().min(0).optional(),
-}).min(1);
+  stock: Joi.number().integer().min(0).empty('').optional(),
+});
 
 // --- Cart Schemas ---
 

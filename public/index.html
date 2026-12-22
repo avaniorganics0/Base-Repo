@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Avani Organics</title>
+  <title>Avani Life Organics — Pure &amp; Natural Store</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
@@ -20,11 +20,19 @@
             forest: {
               50: '#f2f8f4',
               100: '#e1efe6',
+              200: '#c3dfd0',
               500: '#2d6a4f',
               600: '#1b4332',
               700: '#143626',
               800: '#0d281a',
               900: '#081c12',
+            },
+            earth: {
+              50: '#fdfbf7',
+              100: '#f7f1e5',
+              200: '#eadec7',
+              500: '#b68938',
+              600: '#946c24',
             }
           },
           fontFamily: {
@@ -36,26 +44,49 @@
     }
   </script>
 </head>
-<body class="bg-[#FAF8F5] text-stone-800 font-sans antialiased min-h-screen flex flex-col selection:bg-forest-500 selection:text-white">
+<body class="botanical-bg text-stone-800 font-sans antialiased min-h-screen flex flex-col selection:bg-forest-500 selection:text-white">
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-xl bg-forest-800 text-white font-medium text-sm">
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl bg-forest-800 text-white font-medium text-sm border border-forest-600/40">
     <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
     <span id="toast-message">Notification message</span>
   </div>
 
+  <!-- Top Farm Visit Ribbon -->
+  <div class="bg-forest-800 text-emerald-50 text-xs py-2.5 px-4 border-b border-forest-700">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center font-medium">
+      <span class="inline-flex items-center gap-1.5 text-emerald-200 font-semibold">
+        <i data-lucide="trees" class="w-3.5 h-3.5 text-emerald-300"></i>
+        <span>Farm Visits Available</span>
+      </span>
+      <span class="hidden sm:inline text-forest-500">•</span>
+      <span class="inline-flex items-center gap-3 flex-wrap justify-center">
+        <span class="text-stone-300">Call to plan your visit:</span>
+        <a href="tel:9951466644" class="inline-flex items-center gap-1 font-semibold text-white hover:text-emerald-300 transition-colors">
+          <i data-lucide="phone" class="w-3 h-3 text-emerald-300"></i>
+          <span>9951466644</span>
+        </a>
+        <span class="text-forest-500">/</span>
+        <a href="tel:8464832659" class="inline-flex items-center gap-1 font-semibold text-white hover:text-emerald-300 transition-colors">
+          <i data-lucide="phone" class="w-3 h-3 text-emerald-300"></i>
+          <span>8464832659</span>
+        </a>
+      </span>
+    </div>
+  </div>
+
   <!-- Main Navbar -->
-  <header class="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-stone-200">
+  <header class="sticky top-0 z-40 bg-[#FAF7F2]/90 backdrop-blur-lg border-b border-stone-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
       
       <!-- Brand Logo -->
-      <a href="#" class="flex items-center gap-3 group">
-        <div class="w-10 h-10 rounded-xl bg-forest-600 text-white flex items-center justify-center shadow-sm">
+      <a href="#" class="flex items-center gap-3 group shrink-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-forest-600 to-forest-800 text-white flex items-center justify-center shadow-md shadow-forest-900/15 group-hover:scale-105 transition-transform">
           <i data-lucide="sprout" class="w-5 h-5 text-emerald-300"></i>
         </div>
         <div>
-          <span class="font-serif text-2xl font-bold tracking-tight text-forest-800 block leading-tight">Avani Organics</span>
-          <span class="text-[10px] uppercase tracking-wider text-forest-600 font-semibold block">Organic Store</span>
+          <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-forest-900 block leading-tight">Avani Life Organics</span>
+          <span class="text-[10px] uppercase tracking-[0.18em] text-forest-600 font-semibold block">Pure Organic Harvest</span>
         </div>
       </a>
 
@@ -64,8 +95,8 @@
         <input 
           id="searchInput" 
           type="text" 
-          placeholder="Search products..." 
-          class="w-full bg-stone-100 focus:bg-white text-sm text-stone-800 pl-11 pr-10 py-2.5 rounded-full border border-stone-200 focus:border-forest-500 focus:outline-none focus:ring-2 focus:ring-forest-500/20 transition-all"
+          placeholder="Search oils, spices, honey, skincare..." 
+          class="w-full bg-white/90 hover:bg-white focus:bg-white text-sm text-stone-800 pl-11 pr-10 py-2.5 rounded-full border border-stone-200/90 focus:border-forest-500 focus:outline-none focus:ring-4 focus:ring-forest-500/10 transition-all shadow-sm"
         />
         <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600">
@@ -74,7 +105,16 @@
       </div>
 
       <!-- Action Items -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Farm Visits Anchor -->
+        <a 
+          href="#farmVisitsSection" 
+          class="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl text-forest-800 hover:bg-forest-50 transition-colors"
+        >
+          <i data-lucide="trees" class="w-4 h-4 text-forest-600"></i>
+          <span>Farm Visits</span>
+        </a>
+
         <!-- Admin Portal Link (Admin Only) -->
         <a 
           id="adminPortalLink" 
@@ -106,17 +146,17 @@
         <!-- Customer Orders Button -->
         <button 
           id="ordersBtn" 
-          class="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl text-stone-700 hover:bg-stone-100 transition-colors"
+          class="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl text-stone-700 hover:bg-white/80 transition-colors"
         >
           <i data-lucide="package" class="w-4 h-4"></i>
-          <span>Orders</span>
+          <span class="hidden sm:inline">Orders</span>
         </button>
 
         <!-- User Auth Button -->
         <div id="authContainer" class="relative">
           <button 
             id="authBtn" 
-            class="flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-xl border border-stone-300 text-stone-700 hover:border-forest-500 hover:text-forest-700 transition-colors"
+            class="flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-xl bg-white border border-stone-200 text-stone-700 hover:border-forest-500 hover:text-forest-700 shadow-sm transition-colors"
           >
             <i data-lucide="user" class="w-4 h-4"></i>
             <span id="authBtnText">Sign In</span>
@@ -127,13 +167,13 @@
         <!-- Cart Button -->
         <button 
           id="cartBtn" 
-          class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-forest-600 hover:bg-forest-700 text-white shadow-sm transition-all active:scale-95"
+          class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-forest-600 hover:bg-forest-700 text-white shadow-md shadow-forest-900/15 transition-all active:scale-95"
           aria-label="Shopping Cart"
         >
           <i data-lucide="shopping-bag" class="w-5 h-5"></i>
           <span 
             id="cartBadge" 
-            class="absolute -top-1 -right-1 bg-emerald-500 text-white font-bold text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm"
+            class="absolute -top-1.5 -right-1.5 bg-earth-500 text-white font-bold text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#FAF7F2] shadow-sm"
           >0</span>
         </button>
       </div>
@@ -146,67 +186,137 @@
           id="mobileSearchInput" 
           type="text" 
           placeholder="Search products..." 
-          class="w-full bg-stone-100 text-sm text-stone-800 pl-10 pr-4 py-2 rounded-xl border border-stone-200 focus:border-forest-500 focus:outline-none"
+          class="w-full bg-white text-sm text-stone-800 pl-10 pr-4 py-2 rounded-xl border border-stone-200 focus:border-forest-500 focus:outline-none"
         />
         <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
       </div>
     </div>
   </header>
 
-  <!-- Clean Header Banner -->
-  <section class="py-10 md:py-14 border-b border-stone-200 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-      <div>
-        <h1 class="font-serif text-3xl sm:text-4xl text-forest-900 font-bold tracking-tight">
-          Avani Organics
-        </h1>
-        <p class="text-stone-600 text-sm mt-1">
-          Pure, naturally sourced organic products.
-        </p>
-      </div>
+  <!-- Editorial Hero Section -->
+  <section class="relative overflow-hidden border-b border-stone-200/80 bg-gradient-to-br from-[#FAF7F2] via-[#F2F8F4] to-[#F7F1E5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        
+        <!-- Left Hero Content -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-forest-200 text-forest-700 text-xs font-semibold shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Avani Life Organics</span>
+          </div>
 
-      <div class="flex items-center gap-3">
-        <button id="heroAddProductBtn" class="hidden items-center gap-2 px-5 py-2.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-semibold text-xs shadow-sm transition-all">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>Add New Product</span>
-        </button>
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl text-forest-900 font-bold leading-[1.12] tracking-tight">
+            Pure Harvest from <span class="text-forest-600 italic font-semibold">Living Soil</span> to Your Home
+          </h1>
+
+          <p class="text-stone-600 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
+            Explore naturally grown organic essentials at Avani Life Organics — or experience our farming practices firsthand with a guided farm visit.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+            <a href="#productsSection" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-forest-600 hover:bg-forest-700 text-white font-semibold text-sm shadow-lg shadow-forest-900/15 transition-all hover:-translate-y-0.5">
+              <span>Browse Products</span>
+              <i data-lucide="arrow-down" class="w-4 h-4"></i>
+            </a>
+            <a href="#farmVisitsSection" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-forest-50 text-forest-800 border border-stone-200 hover:border-forest-300 font-semibold text-sm shadow-sm transition-all">
+              <i data-lucide="trees" class="w-4 h-4 text-forest-600"></i>
+              <span>Farm Visits Available</span>
+            </a>
+            <button id="heroAddProductBtn" class="hidden items-center gap-2 px-5 py-3.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold text-sm shadow-sm transition-all">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add New Product</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Hero Card: Farm Visits Available -->
+        <div class="lg:col-span-5">
+          <div class="relative rounded-3xl bg-gradient-to-br from-forest-800 via-forest-700 to-forest-900 text-white p-7 sm:p-8 shadow-2xl shadow-forest-900/20 border border-forest-600/40 overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-44 h-44 bg-emerald-400/15 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-earth-500/15 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="relative z-10 space-y-5">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-200 text-[11px] font-bold uppercase tracking-wider">
+                  <i data-lucide="sprout" class="w-3.5 h-3.5"></i>
+                  <span>Open for Visitors</span>
+                </span>
+                <span class="text-emerald-200/80 text-xs font-medium">Avani Life Organics</span>
+              </div>
+
+              <div>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white leading-snug">
+                  Farm Visits Available
+                </h2>
+                <p class="text-emerald-100/80 text-xs sm:text-sm mt-2 leading-relaxed">
+                  Walk our organic fields, see how our produce is cultivated, and connect directly with our team before you visit.
+                </p>
+              </div>
+
+              <div class="flex items-start gap-2.5 bg-white/10 border border-white/15 rounded-2xl px-3.5 py-3">
+                <div class="w-8 h-8 rounded-xl bg-emerald-400/20 text-emerald-200 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="map-pin" class="w-4 h-4"></i>
+                </div>
+                <div class="text-xs leading-relaxed text-emerald-50">
+                  <span class="text-[10px] uppercase tracking-wider font-bold text-emerald-300 block">Farm Address</span>
+                  Near KMR Convention, Amdapur (Village), Moinabad (Mandal), Rangareddy (District)
+                </div>
+              </div>
+
+              <div class="space-y-2.5 pt-1">
+                <div class="text-[11px] uppercase tracking-wider font-bold text-emerald-300">
+                  Contact Numbers
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <a href="tel:9951466644" class="flex items-center gap-2.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-2xl px-3.5 py-3 transition-all group">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-400/20 text-emerald-200 flex items-center justify-center shrink-0">
+                      <i data-lucide="phone-call" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <span class="text-[10px] text-emerald-200/80 block">Call Primary</span>
+                      <span class="text-sm font-bold text-white tracking-wide">9951466644</span>
+                    </div>
+                  </a>
+
+                  <a href="tel:8464832659" class="flex items-center gap-2.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-2xl px-3.5 py-3 transition-all group">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-400/20 text-emerald-200 flex items-center justify-center shrink-0">
+                      <i data-lucide="phone-call" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <span class="text-[10px] text-emerald-200/80 block">Call Alternate</span>
+                      <span class="text-sm font-bold text-white tracking-wide">8464832659</span>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   </section>
 
   <!-- Products Section -->
-  <main id="productsSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+  <main id="productsSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-1 w-full">
     
-    <!-- Controls Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
-      
-      <!-- Category Filter Pills -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="categoryTabs">
-        <button data-category="" class="category-pill active px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all shadow-sm">
-          All Products
-        </button>
-        <button data-category="oils" class="category-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
-          Oils
-        </button>
-        <button data-category="spices" class="category-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
-          Spices
-        </button>
-        <button data-category="sweeteners" class="category-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
-          Sweeteners
-        </button>
-        <button data-category="skincare" class="category-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
-          Skincare
-        </button>
-        <button data-category="beverages" class="category-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
-          Beverages
-        </button>
-        <button data-category="grains" class="category-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
-          Grains & Pulses
-        </button>
+    <!-- Section Title -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-stone-200/80">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-forest-600 block mb-1">Our Store</span>
+        <div class="flex items-center gap-3 flex-wrap">
+          <h2 class="font-serif text-3xl font-bold text-forest-900">Organic Catalog</h2>
+          <span id="catalogCount" class="hidden text-xs font-semibold text-stone-500 bg-white border border-stone-200 px-2.5 py-1 rounded-full"></span>
+          <span id="catalogLoadingBadge" class="hidden inline-flex items-center gap-1.5 text-xs font-medium text-forest-700 bg-forest-50 border border-forest-200 px-2.5 py-1 rounded-full">
+            <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
+            <span>Updating...</span>
+          </span>
+        </div>
       </div>
 
       <!-- Sort Dropdown -->
-      <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-stone-200 text-xs text-stone-600 shrink-0 self-start sm:self-auto">
+      <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-stone-200 shadow-sm text-xs text-stone-600 shrink-0 self-start md:self-auto">
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-stone-400"></i>
         <span class="font-medium text-stone-500">Sort:</span>
         <select id="sortSelect" class="bg-transparent font-semibold text-stone-800 focus:outline-none cursor-pointer">
           <option value="">Newest</option>
@@ -216,39 +326,184 @@
       </div>
     </div>
 
+    <!-- Category Filter Pills -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-5" id="categoryTabs">
+      <button data-category="" class="category-pill active px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
+        All Products
+      </button>
+      <button data-category="oils" class="category-pill px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
+        Oils
+      </button>
+      <button data-category="spices" class="category-pill px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
+        Spices
+      </button>
+      <button data-category="sweeteners" class="category-pill px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
+        Sweeteners
+      </button>
+      <button data-category="skincare" class="category-pill px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
+        Skincare
+      </button>
+      <button data-category="beverages" class="category-pill px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
+        Beverages
+      </button>
+      <button data-category="grains" class="category-pill px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all">
+        Grains &amp; Pulses
+      </button>
+    </div>
+
     <!-- Active filter summary bar -->
-    <div id="filterSummary" class="hidden my-4 items-center justify-between bg-stone-100 px-4 py-2 rounded-xl text-xs text-stone-600">
+    <div id="filterSummary" class="hidden mb-5 items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-stone-200 text-xs text-stone-600 shadow-sm">
       <span id="filterSummaryText">Showing results</span>
       <button id="resetFiltersBtn" class="text-forest-600 font-bold hover:underline">Clear Filters</button>
     </div>
 
-    <!-- Loading Skeleton -->
-    <div id="productsSkeleton" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-6">
-      <div class="h-64 bg-white rounded-2xl animate-pulse p-4 border border-stone-200"></div>
-      <div class="h-64 bg-white rounded-2xl animate-pulse p-4 border border-stone-200"></div>
-      <div class="h-64 bg-white rounded-2xl animate-pulse p-4 border border-stone-200"></div>
+    <!-- Loading Skeleton (initial load only) -->
+    <div id="productsSkeleton" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-2">
+      <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm space-y-3 animate-pulse">
+        <div class="aspect-square rounded-2xl bg-stone-100"></div>
+        <div class="h-3 w-16 rounded-full bg-stone-100"></div>
+        <div class="h-4 w-3/4 rounded bg-stone-100"></div>
+        <div class="h-3 w-full rounded bg-stone-100"></div>
+        <div class="pt-3 border-t border-stone-100 flex justify-between items-center">
+          <div class="h-5 w-16 rounded bg-stone-100"></div>
+          <div class="h-8 w-16 rounded-xl bg-stone-100"></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm space-y-3 animate-pulse hidden sm:block">
+        <div class="aspect-square rounded-2xl bg-stone-100"></div>
+        <div class="h-3 w-16 rounded-full bg-stone-100"></div>
+        <div class="h-4 w-3/4 rounded bg-stone-100"></div>
+        <div class="h-3 w-full rounded bg-stone-100"></div>
+        <div class="pt-3 border-t border-stone-100 flex justify-between items-center">
+          <div class="h-5 w-16 rounded bg-stone-100"></div>
+          <div class="h-8 w-16 rounded-xl bg-stone-100"></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm space-y-3 animate-pulse hidden md:block">
+        <div class="aspect-square rounded-2xl bg-stone-100"></div>
+        <div class="h-3 w-16 rounded-full bg-stone-100"></div>
+        <div class="h-4 w-3/4 rounded bg-stone-100"></div>
+        <div class="h-3 w-full rounded bg-stone-100"></div>
+        <div class="pt-3 border-t border-stone-100 flex justify-between items-center">
+          <div class="h-5 w-16 rounded bg-stone-100"></div>
+          <div class="h-8 w-16 rounded-xl bg-stone-100"></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm space-y-3 animate-pulse hidden lg:block">
+        <div class="aspect-square rounded-2xl bg-stone-100"></div>
+        <div class="h-3 w-16 rounded-full bg-stone-100"></div>
+        <div class="h-4 w-3/4 rounded bg-stone-100"></div>
+        <div class="h-3 w-full rounded bg-stone-100"></div>
+        <div class="pt-3 border-t border-stone-100 flex justify-between items-center">
+          <div class="h-5 w-16 rounded bg-stone-100"></div>
+          <div class="h-8 w-16 rounded-xl bg-stone-100"></div>
+        </div>
+      </div>
     </div>
 
     <!-- Products Grid -->
-    <div id="productsGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-6">
+    <div id="productsGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-2 transition-opacity duration-200">
       <!-- Injected by JavaScript -->
     </div>
 
-    <!-- Clean Empty State (When no products exist) -->
-    <div id="emptyState" class="hidden text-center py-20 bg-white rounded-3xl border border-stone-200 mt-6 p-8">
-      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-stone-100 flex items-center justify-center text-stone-400">
-        <i data-lucide="sprout" class="w-7 h-7 text-forest-600"></i>
+    <!-- Clean Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 px-6 bg-white rounded-3xl border border-stone-200/80 shadow-sm mt-2">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-forest-50 border border-forest-100 flex items-center justify-center">
+        <i id="emptyStateIcon" data-lucide="sprout" class="w-7 h-7 text-forest-600"></i>
       </div>
-      <h3 class="font-serif text-xl font-bold text-stone-900">No products available</h3>
-      <p id="emptyStateText" class="text-stone-500 text-xs mt-1 max-w-sm mx-auto">
+      <h3 id="emptyStateTitle" class="font-serif text-2xl font-bold text-stone-900">No products available</h3>
+      <p id="emptyStateText" class="text-stone-500 text-xs sm:text-sm mt-1.5 max-w-md mx-auto leading-relaxed">
         Our organic catalog is being updated. Please check back soon.
       </p>
-      <button id="emptyAddProductBtn" onclick="document.getElementById('openAddProductBtn').click()" class="hidden mt-5 px-5 py-2.5 rounded-xl bg-forest-600 text-white text-xs font-semibold hover:bg-forest-700 shadow-sm transition-all">
-        + Add Your First Product
+      <div class="mt-6 flex items-center justify-center gap-3 flex-wrap">
+        <button id="emptyShowAllBtn" onclick="window.resetFilters()" class="hidden px-5 py-2.5 rounded-xl bg-white border border-stone-200 hover:border-forest-500 text-forest-800 text-xs font-semibold shadow-sm transition-all">
+          View All Products
+        </button>
+        <button id="emptyAddProductBtn" onclick="document.getElementById('openAddProductBtn').click()" class="hidden px-5 py-2.5 rounded-xl bg-forest-600 text-white text-xs font-semibold hover:bg-forest-700 shadow-sm transition-all">
+          + Add Product
+        </button>
+      </div>
+    </div>
+
+    <!-- Connection / Load Error State -->
+    <div id="errorState" class="hidden text-center py-16 px-6 bg-white rounded-3xl border border-rose-200/80 shadow-sm mt-2">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center">
+        <i data-lucide="wifi-off" class="w-7 h-7 text-rose-600"></i>
+      </div>
+      <h3 class="font-serif text-2xl font-bold text-stone-900">Unable to load products</h3>
+      <p id="errorStateText" class="text-stone-500 text-xs sm:text-sm mt-1.5 max-w-md mx-auto leading-relaxed">
+        Could not reach the store database right now. Please try again in a moment.
+      </p>
+      <button onclick="fetchProducts()" class="mt-6 px-5 py-2.5 rounded-xl bg-forest-600 text-white text-xs font-semibold hover:bg-forest-700 shadow-sm transition-all">
+        Try Again
       </button>
     </div>
 
   </main>
+
+  <!-- Dedicated Farm Visits Available Section -->
+  <section id="farmVisitsSection" class="py-14 px-4 sm:px-6 lg:px-8 border-t border-stone-200/80 bg-white/70">
+    <div class="max-w-7xl mx-auto">
+      <div class="rounded-3xl bg-gradient-to-br from-forest-900 via-forest-800 to-forest-900 text-white p-8 sm:p-12 shadow-xl relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-72 h-72 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-16 bottom-0 w-64 h-64 bg-earth-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-200 text-xs font-semibold">
+              <i data-lucide="trees" class="w-3.5 h-3.5"></i>
+              <span>Avani Life Organics</span>
+            </span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white leading-tight">
+              Farm Visits Available
+            </h2>
+            <p class="text-emerald-100/85 text-sm sm:text-base max-w-2xl leading-relaxed">
+              Experience nature up close at Avani Life Organics. Reach out directly on either number below to schedule your farm visit.
+            </p>
+            <div class="inline-flex items-start gap-3 bg-white/10 border border-white/15 rounded-2xl px-4 py-3.5 text-sm text-emerald-50 max-w-xl">
+              <i data-lucide="map-pin" class="w-5 h-5 text-emerald-300 shrink-0 mt-0.5"></i>
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold block mb-0.5">Farm Location</span>
+                <span>Near KMR Convention, Amdapur (Village), Moinabad (Mandal), Rangareddy (District)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
+            <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 flex items-center justify-between gap-3">
+              <a href="tel:9951466644" class="flex items-center gap-3 min-w-0 flex-1 group">
+                <div class="w-11 h-11 rounded-xl bg-emerald-400/20 text-emerald-200 flex items-center justify-center shrink-0">
+                  <i data-lucide="phone" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-emerald-200/80 font-semibold block">Phone 1</span>
+                  <span class="text-lg font-bold text-white group-hover:text-emerald-300 transition-colors tracking-wide">9951466644</span>
+                </div>
+              </a>
+              <button type="button" onclick="navigator.clipboard.writeText('9951466644').then(() => showToast('Copied 9951466644'))" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-emerald-100 transition-colors shrink-0">
+                Copy
+              </button>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 flex items-center justify-between gap-3">
+              <a href="tel:8464832659" class="flex items-center gap-3 min-w-0 flex-1 group">
+                <div class="w-11 h-11 rounded-xl bg-emerald-400/20 text-emerald-200 flex items-center justify-center shrink-0">
+                  <i data-lucide="phone" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-emerald-200/80 font-semibold block">Phone 2</span>
+                  <span class="text-lg font-bold text-white group-hover:text-emerald-300 transition-colors tracking-wide">8464832659</span>
+                </div>
+              </a>
+              <button type="button" onclick="navigator.clipboard.writeText('8464832659').then(() => showToast('Copied 8464832659'))" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-emerald-100 transition-colors shrink-0">
+                Copy
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Cart Slide-Over Drawer -->
   <div id="cartDrawerBackdrop" class="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300"></div>
@@ -284,7 +539,7 @@
 
   <!-- Checkout Modal -->
   <div id="checkoutModal" class="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
       <button id="closeCheckoutBtn" class="absolute top-4 right-4 text-stone-400 hover:text-stone-600 p-2 rounded-lg hover:bg-stone-100">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
@@ -346,7 +601,7 @@
 
   <!-- Auth Modal -->
   <div id="authModal" class="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
       <button id="closeAuthBtn" class="absolute top-4 right-4 text-stone-400 hover:text-stone-600 p-2 rounded-lg hover:bg-stone-100">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
@@ -406,7 +661,7 @@
 
   <!-- Customer Orders Modal -->
   <div id="ordersModal" class="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl relative max-h-[85vh] flex flex-col">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl relative max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-stone-200">
         <h3 class="font-serif text-xl font-bold text-stone-900">My Orders</h3>
         <button id="closeOrdersBtn" class="text-stone-400 hover:text-stone-600 p-2 rounded-lg hover:bg-stone-100">
@@ -422,11 +677,11 @@
 
   <!-- Admin All Orders Modal -->
   <div id="adminOrdersModal" class="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl relative max-h-[85vh] flex flex-col">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl relative max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-stone-200">
         <div>
           <h3 class="font-serif text-xl font-bold text-stone-900">Store Orders Management</h3>
-          <p class="text-xs text-stone-500">View customer purchases & update delivery status</p>
+          <p class="text-xs text-stone-500">View customer purchases &amp; update delivery status</p>
         </div>
         <button id="closeAdminOrdersBtn" class="text-stone-400 hover:text-stone-600 p-2 rounded-lg hover:bg-stone-100">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -441,7 +696,7 @@
 
   <!-- Add Product Modal -->
   <div id="addProductModal" class="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
       <button id="closeAddProductBtn" class="absolute top-4 right-4 text-stone-400 hover:text-stone-600 p-2 rounded-lg hover:bg-stone-100">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
@@ -466,7 +721,7 @@
               <option value="sweeteners">Sweeteners</option>
               <option value="skincare">Skincare</option>
               <option value="beverages">Beverages</option>
-              <option value="grains">Grains & Pulses</option>
+              <option value="grains">Grains &amp; Pulses</option>
             </select>
           </div>
           <div>
@@ -497,11 +752,36 @@
     </div>
   </div>
 
-  <!-- Simple Footer -->
-  <footer class="bg-stone-900 text-stone-400 py-8 border-t border-stone-800 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs">
-      <div class="font-serif font-bold text-stone-200 text-base mb-1">Avani Organics</div>
-      <p>© 2026 Avani Organics. All rights reserved.</p>
+  <!-- Footer -->
+  <footer class="bg-forest-900 text-stone-300 py-10 border-t border-forest-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center md:items-start justify-between gap-6 text-center md:text-left">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-forest-700 text-emerald-300 flex items-center justify-center">
+            <i data-lucide="sprout" class="w-4 h-4"></i>
+          </div>
+          <span class="font-serif font-bold text-white text-lg">Avani Life Organics</span>
+        </div>
+        <p class="text-xs text-stone-400">Pure, naturally sourced organic products.</p>
+      </div>
+
+      <div class="space-y-1.5 text-xs">
+        <div class="font-bold uppercase tracking-wider text-emerald-300">Farm Visits Available</div>
+        <p class="text-stone-300 max-w-xs">Near KMR Convention, Amdapur (Village), Moinabad (Mandal), Rangareddy (District)</p>
+        <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 text-stone-200 pt-0.5">
+          <a href="tel:9951466644" class="hover:text-emerald-300 transition-colors font-semibold">9951466644</a>
+          <span class="text-forest-600">•</span>
+          <a href="tel:8464832659" class="hover:text-emerald-300 transition-colors font-semibold">8464832659</a>
+        </div>
+      </div>
+
+      <div class="text-xs text-stone-400 md:text-right">
+        <div class="flex items-center justify-center md:justify-end gap-4 mb-1.5">
+          <a href="#productsSection" class="hover:text-white transition-colors">Catalog</a>
+          <a href="#farmVisitsSection" class="hover:text-white transition-colors">Farm Visits</a>
+        </div>
+        <p>© 2026 Avani Life Organics. All rights reserved.</p>
+      </div>
     </div>
   </footer>
 

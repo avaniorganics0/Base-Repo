@@ -20,6 +20,12 @@ async function saveUploadedImage(file) {
   return `/uploads/${filename}`;
 }
 
+async function deleteUploadedImage(imageUrl) {
+  if (!imageUrl || !imageUrl.startsWith('/uploads/')) return;
+  const filename = path.basename(imageUrl);
+  await db.query('DELETE FROM uploaded_files WHERE filename = $1', [filename]);
+}
+
 // GET /api/products - Get all products (public)
 router.get('/', async (req, res) => {
   try {
@@ -107,12 +113,17 @@ router.put('/:id', authenticate, isAdmin, upload.single('image'), validate(updat
       return res.status(404).json({ error: 'Product not found' });
     }
 
+    const oldImage = existing.rows[0].image;
     const fields = { ...req.body };
     if (req.file) {
       fields.image = await saveUploadedImage(req.file);
     }
 
     const keys = Object.keys(fields);
+    if (keys.length === 0) {
+      return res.status(400).json({ error: 'At least one field or image is required to update' });
+    }
+
     const values = Object.values(fields);
     const setClause = keys.map((key, i) => `${key} = $${i + 1}`).join(', ');
 
@@ -121,6 +132,10 @@ router.put('/:id', authenticate, isAdmin, upload.single('image'), validate(updat
       `UPDATE products SET ${setClause} WHERE id = $${values.length} RETURNING *`,
       values
     );
+
+    if (req.file && oldImage) {
+      await deleteUploadedImage(oldImage);
+    }
 
     res.json({ message: 'Product updated', product: result.rows[0] });
   } catch (err) {
@@ -141,6 +156,10 @@ router.delete('/:id', authenticate, isAdmin, async (req, res) => {
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Product not found' });
+    }
+
+    if (result.rows[0].image) {
+      await deleteUploadedImage(result.rows[0].image);
     }
 
     res.json({ message: 'Product deleted', product: result.rows[0] });

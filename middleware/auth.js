@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'avani-organics-secret-key-change-this';
+const JWT_SECRET = process.env.JWT_SECRET || 'avani-life-organics-secret-key-change-this';
 
 // Generate JWT token
 const generateToken = (user) => {

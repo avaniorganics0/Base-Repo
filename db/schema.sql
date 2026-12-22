@@ -1,4 +1,4 @@
--- Avani Organics Database Schema
+-- Avani Life Organics Database Schema
 
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,

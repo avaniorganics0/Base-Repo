@@ -1,4 +1,16 @@
-/* Avani Organics Custom Styles */
+/* Avani Life Organics Custom Styles */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Subtle organic ambient background */
+.botanical-bg {
+  background-color: #FAF7F2;
+  background-image:
+    radial-gradient(at 15% 10%, rgba(116, 198, 157, 0.14) 0px, transparent 45%),
+    radial-gradient(at 88% 15%, rgba(197, 155, 39, 0.10) 0px, transparent 42%);
+}
 
 /* Hide scrollbar for category tabs */
 .no-scrollbar::-webkit-scrollbar {
@@ -11,7 +23,7 @@
 
 /* Category pills styling */
 .category-pill {
-  border: 1px solid #e7e5e4;
+  border: 1px solid #e7e2d8;
   background-color: #ffffff;
   color: #57534e;
 }
@@ -26,17 +38,18 @@
   background-color: #1b4332;
   color: #ffffff;
   border-color: #1b4332;
-  box-shadow: 0 4px 12px rgba(27, 67, 50, 0.2);
+  box-shadow: 0 6px 16px -4px rgba(27, 67, 50, 0.28);
 }
 
 /* Card hover animation */
 .product-card {
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease;
 }
 
 .product-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 32px -8px rgba(20, 54, 38, 0.12);
+  border-color: #b7d7c5;
+  box-shadow: 0 20px 36px -12px rgba(20, 54, 38, 0.14);
 }
 
 /* Custom scrollbars */
@@ -57,4 +70,3 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #a8a29e;
 }
-

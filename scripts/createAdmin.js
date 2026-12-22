@@ -17,7 +17,7 @@ async function prompt(question) {
 
 async function createAdmin() {
   console.log('\n=======================================');
-  console.log('   Avani Organics — Developer Admin Tool');
+  console.log('   Avani Life Organics — Developer Admin Tool');
   console.log('=======================================\n');
 
   try {

@@ -122,84 +122,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/orders/:id - Get single order
-router.get('/:id', async (req, res) => {
-  try {
-    const order = await db.query(
-      'SELECT * FROM orders WHERE id = $1 AND user_id = $2',
-      [req.params.id, req.user.id]
-    );
-
-    if (order.rows.length === 0) {
-      return res.status(404).json({ error: 'Order not found' });
-    }
-
-    const items = await db.query(
-      'SELECT * FROM order_items WHERE order_id = $1',
-      [req.params.id]
-    );
-
-    res.json({ ...order.rows[0], items: items.rows });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Failed to fetch order' });
-  }
-});
-
-// PUT /api/orders/:id/cancel - Cancel order
-router.put('/:id/cancel', async (req, res) => {
-  const client = await db.connect();
-
-  try {
-    await client.query('BEGIN');
-
-    const order = await client.query(
-      'SELECT * FROM orders WHERE id = $1 AND user_id = $2',
-      [req.params.id, req.user.id]
-    );
-
-    if (order.rows.length === 0) {
-      await client.query('ROLLBACK');
-      return res.status(404).json({ error: 'Order not found' });
-    }
-
-    if (order.rows[0].status !== 'placed') {
-      await client.query('ROLLBACK');
-      return res.status(400).json({ error: `Cannot cancel order with status: ${order.rows[0].status}` });
-    }
-
-    // Restore stock
-    const items = await client.query(
-      'SELECT product_id, quantity FROM order_items WHERE order_id = $1',
-      [req.params.id]
-    );
-
-    for (const item of items.rows) {
-      await client.query(
-        'UPDATE products SET stock = stock + $1 WHERE id = $2',
-        [item.quantity, item.product_id]
-      );
-    }
-
-    // Update order status
-    await client.query(
-      "UPDATE orders SET status = 'cancelled' WHERE id = $1",
-      [req.params.id]
-    );
-
-    await client.query('COMMIT');
-
-    res.json({ message: 'Order cancelled' });
-  } catch (err) {
-    await client.query('ROLLBACK');
-    console.error(err);
-    res.status(500).json({ error: 'Failed to cancel order' });
-  } finally {
-    client.release();
-  }
-});
-
-// GET /api/orders/all - Get all store orders (admin only)
+// GET /api/orders/admin/all - Get all store orders (admin only)
 router.get('/admin/all', isAdmin, async (req, res) => {
   try {
     const orders = await db.query(`
@@ -221,6 +144,95 @@ router.get('/admin/all', isAdmin, async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch all orders' });
+  }
+});
+
+// GET /api/orders/:id - Get single order
+router.get('/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Invalid order ID' });
+    }
+
+    const order = await db.query(
+      'SELECT * FROM orders WHERE id = $1 AND user_id = $2',
+      [id, req.user.id]
+    );
+
+    if (order.rows.length === 0) {
+      return res.status(404).json({ error: 'Order not found' });
+    }
+
+    const items = await db.query(
+      'SELECT * FROM order_items WHERE order_id = $1',
+      [id]
+    );
+
+    res.json({ ...order.rows[0], items: items.rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch order' });
+  }
+});
+
+// PUT /api/orders/:id/cancel - Cancel order
+router.put('/:id/cancel', async (req, res) => {
+  const client = await db.connect();
+
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Invalid order ID' });
+    }
+
+    await client.query('BEGIN');
+
+    const order = await client.query(
+      'SELECT * FROM orders WHERE id = $1 AND user_id = $2',
+      [id, req.user.id]
+    );
+
+    if (order.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Order not found' });
+    }
+
+    if (order.rows[0].status !== 'placed') {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: `Cannot cancel order with status: ${order.rows[0].status}` });
+    }
+
+    // Restore stock
+    const items = await client.query(
+      'SELECT product_id, quantity FROM order_items WHERE order_id = $1',
+      [id]
+    );
+
+    for (const item of items.rows) {
+      if (item.product_id) {
+        await client.query(
+          'UPDATE products SET stock = stock + $1 WHERE id = $2',
+          [item.quantity, item.product_id]
+        );
+      }
+    }
+
+    // Update order status
+    await client.query(
+      "UPDATE orders SET status = 'cancelled' WHERE id = $1",
+      [id]
+    );
+
+    await client.query('COMMIT');
+
+    res.json({ message: 'Order cancelled' });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    console.error(err);
+    res.status(500).json({ error: 'Failed to cancel order' });
+  } finally {
+    client.release();
   }
 });
 

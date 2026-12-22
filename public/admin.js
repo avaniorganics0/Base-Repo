@@ -1,4 +1,4 @@
-// Avani Organics — Dedicated Admin Portal Logic
+// Avani Life Organics — Dedicated Admin Portal Logic
 
 const adminState = {
   token: localStorage.getItem('avani_token') || null,
@@ -34,29 +34,21 @@ function authHeaders(isJson = true) {
   return headers;
 }
 
-function showLoginView(errorMsg = '') {
-  document.getElementById('adminLoginView').classList.remove('hidden');
-  document.getElementById('adminDashboard').classList.add('hidden');
-  const errBox = document.getElementById('loginErrorBox');
-  if (errorMsg) {
-    errBox.textContent = errorMsg;
-    errBox.classList.remove('hidden');
-  } else {
-    errBox.classList.add('hidden');
-  }
+function redirectToStore(requireSignin = false) {
+  window.location.replace(requireSignin ? '/?signin=1' : '/');
 }
 
 function showDashboardView() {
-  document.getElementById('adminLoginView').classList.add('hidden');
+  document.getElementById('adminCheckingView').classList.add('hidden');
   document.getElementById('adminDashboard').classList.remove('hidden');
   document.getElementById('adminUserLabel').textContent = `${adminState.user.name} (${adminState.user.email})`;
   loadAllData();
 }
 
-// Verify existing token with the backend so stale or customer tokens cannot enter
+// Verify existing token with the backend; uses the single Sign In on /
 async function verifyAdminSession() {
   if (!adminState.token) {
-    showLoginView();
+    redirectToStore(true);
     return;
   }
 
@@ -66,7 +58,7 @@ async function verifyAdminSession() {
     const profile = await res.json();
 
     if (profile.role !== 'admin') {
-      showLoginView('Signed-in account is a customer. Please sign in with an admin account.');
+      redirectToStore(false);
       return;
     }
 
@@ -78,46 +70,7 @@ async function verifyAdminSession() {
     localStorage.removeItem('avani_user');
     adminState.token = null;
     adminState.user = null;
-    showLoginView();
-  }
-}
-
-async function handleAdminLogin(e) {
-  e.preventDefault();
-  const email = document.getElementById('adminEmail').value.trim();
-  const password = document.getElementById('adminPassword').value;
-  const btn = document.getElementById('adminLoginBtn');
-  const errBox = document.getElementById('loginErrorBox');
-
-  errBox.classList.add('hidden');
-  btn.disabled = true;
-  btn.textContent = 'Signing in...';
-
-  try {
-    const res = await fetch('/api/users/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Login failed');
-
-    if (!data.user || data.user.role !== 'admin') {
-      throw new Error('Access denied: this account does not have admin privileges.');
-    }
-
-    adminState.token = data.token;
-    adminState.user = data.user;
-    localStorage.setItem('avani_token', data.token);
-    localStorage.setItem('avani_user', JSON.stringify(data.user));
-    showDashboardView();
-    showToast(`Welcome, ${data.user.name}`);
-  } catch (err) {
-    errBox.textContent = err.message;
-    errBox.classList.remove('hidden');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Sign In to Admin Portal';
+    redirectToStore(true);
   }
 }
 
@@ -205,7 +158,11 @@ function renderProductsTable() {
         </td>
         <td class="py-3 px-4 font-bold text-stone-900">₹${parseFloat(p.price).toFixed(2)}</td>
         <td class="py-3 px-4">
-          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${stockClass}">${p.stock}</span>
+          <div class="inline-flex items-center gap-1.5">
+            <button onclick="adjustStock(${p.id}, ${Math.max(0, Number(p.stock) - 1)})" ${Number(p.stock) <= 0 ? 'disabled' : ''} title="Decrease stock" class="w-6 h-6 rounded-md border border-stone-200 bg-white hover:bg-stone-100 disabled:opacity-40 text-stone-700 font-bold flex items-center justify-center">-</button>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${stockClass} min-w-[2.25rem] text-center">${p.stock}</span>
+            <button onclick="adjustStock(${p.id}, ${Number(p.stock) + 1})" title="Increase stock" class="w-6 h-6 rounded-md border border-stone-200 bg-white hover:bg-stone-100 text-stone-700 font-bold flex items-center justify-center">+</button>
+          </div>
         </td>
         <td class="py-3 px-4 text-right whitespace-nowrap">
           <button onclick="openEditProduct(${p.id})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-200 text-stone-700 hover:border-forest-500 hover:text-forest-700 font-semibold mr-1.5 transition-colors">
@@ -336,7 +293,7 @@ async function handleSaveProduct(e) {
   formData.append('name', document.getElementById('prodName').value.trim());
   formData.append('category', document.getElementById('prodCategory').value);
   formData.append('price', document.getElementById('prodPrice').value);
-  formData.append('stock', document.getElementById('prodStock').value);
+  formData.append('stock', document.getElementById('prodStock').value || '0');
   formData.append('description', document.getElementById('prodDescription').value.trim());
 
   const fileInput = document.getElementById('prodImage');
@@ -370,6 +327,22 @@ async function handleSaveProduct(e) {
     btn.textContent = isEdit ? 'Update Product' : 'Publish Product';
   }
 }
+
+window.adjustStock = async function(productId, newStock) {
+  try {
+    const res = await fetch(`/api/products/${productId}`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify({ stock: newStock })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to update stock');
+    showToast(`Stock updated to ${newStock}`);
+    await fetchProducts();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
 
 window.deleteProduct = async function(productId) {
   const p = adminState.products.find(item => item.id === productId);
@@ -410,14 +383,12 @@ window.updateOrderStatus = async function(orderId, newStatus) {
 document.addEventListener('DOMContentLoaded', () => {
   lucide.createIcons();
 
-  document.getElementById('adminLoginForm').addEventListener('submit', handleAdminLogin);
   document.getElementById('adminLogoutBtn').addEventListener('click', () => {
     localStorage.removeItem('avani_token');
     localStorage.removeItem('avani_user');
     adminState.token = null;
     adminState.user = null;
-    showLoginView();
-    showToast('Signed out');
+    redirectToStore(false);
   });
 
   // Tab switching
